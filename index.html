@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UEES — IA Aplicada · Jefferson Cisneros</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080808;
+    --bg2: #0f0f0f;
+    --surface: rgba(255,255,255,0.04);
+    --surface-hover: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.08);
+    --border-bright: rgba(255,255,255,0.15);
+    --text: #f0f0f0;
+    --text-muted: rgba(240,240,240,0.45);
+    --text-dim: rgba(240,240,240,0.22);
+    --accent: #FF5C1A;
+    --accent2: #FFB347;
+    --accent3: #FF8C42;
+    --gold: #FFD166;
+    --green: #5bf5a8;
+    --glow: rgba(255,92,26,0.16);
+    --glow2: rgba(255,179,71,0.12);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-snap-type: y mandatory;
+    overflow-y: scroll;
+    height: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    height: 100%;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(8,8,8,0.75);
+    backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-muted);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .nav-logo span { color: var(--accent); }
+
+  .nav-dots { display: flex; gap: 7px; align-items: center; }
+
+  .nav-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--border-bright);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .nav-dot.active {
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+    width: 16px;
+    border-radius: 3px;
+  }
+
+  .nav-author { font-size: 11px; color: var(--text-muted); letter-spacing: 0.05em; }
+
+  /* ── SECTIONS ── */
+  section {
+    scroll-snap-align: start;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 96px 48px 60px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .section-inner { max-width: 1100px; width: 100%; }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+  }
+
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+    background-size: 80px 80px;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 70%);
+  }
+
+  /* ── SHARED TYPOGRAPHY ── */
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    max-width: 40px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.4;
+  }
+
+  .section-title {
+    font-size: clamp(34px, 5vw, 62px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    margin-bottom: 24px;
+  }
+
+  .section-body {
+    font-size: 18px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    max-width: 640px;
+  }
+
+  /* ── GLASS ── */
+  .glass {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    backdrop-filter: blur(16px);
+    transition: all 0.3s ease;
+  }
+  .glass:hover {
+    background: var(--surface-hover);
+    border-color: rgba(255,92,26,0.2);
+  }
+
+  /* ── REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+  .reveal-delay-6 { transition-delay: 0.6s; }
+
+  /* ══════════════════════════════════════
+     00 · HERO
+  ══════════════════════════════════════ */
+  #hero {
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255,92,26,0.10) 0%, transparent 70%);
+    text-align: center;
+    flex-direction: column;
+  }
+
+  .hero-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s ease forwards;
+  }
+
+  .hero-title {
+    font-size: clamp(44px, 7vw, 92px);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.55) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.9s 0.35s ease forwards;
+  }
+
+  .hero-title-accent {
+    display: block;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: clamp(15px, 2vw, 20px);
+    color: var(--text-muted);
+    max-width: 600px;
+    margin: 24px auto 0;
+    line-height: 1.6;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s ease forwards;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    margin-top: 64px;
+    opacity: 0;
+    animation: fadeUp 1s 0.7s ease forwards;
+  }
+
+  .hero-stat { text-align: center; }
+  .hero-stat-num {
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.45) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: block;
+  }
+  .hero-stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .hero-divider { width: 1px; height: 44px; background: var(--border-bright); align-self: center; }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 1s 1.2s ease forwards;
+  }
+  .scroll-hint span {
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .scroll-arrow {
+    width: 1px; height: 36px;
+    background: linear-gradient(to bottom, rgba(255,92,26,0.5), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+
+  /* ══════════════════════════════════════
+     01 · QUIÉN ES JEFF
+  ══════════════════════════════════════ */
+  #jeff {
+    background: radial-gradient(ellipse 60% 60% at 90% 50%, rgba(255,92,26,0.07) 0%, transparent 70%);
+  }
+
+  .jeff-layout {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 56px;
+    align-items: start;
+    margin-top: 40px;
+  }
+
+  .jeff-origin {
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .jeff-origin::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2));
+  }
+  .jeff-origin-age {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .jeff-origin-text {
+    font-size: 17px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+  .jeff-origin-text strong { color: var(--text); font-weight: 600; }
+
+  .jeff-facts {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .jeff-fact {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 22px;
+  }
+  .jeff-fact-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .jeff-fact-text {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .jeff-fact-text strong { color: var(--text); font-weight: 600; }
+
+  .jeff-right { display: flex; flex-direction: column; gap: 16px; }
+
+  .jeff-clients-card {
+    padding: 28px;
+  }
+  .jeff-clients-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 18px;
+  }
+  .jeff-client-logos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .jeff-client-logo {
+    padding: 10px 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+
+  .jeff-stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .jeff-stat-card {
+    padding: 20px;
+    text-align: center;
+  }
+  .jeff-stat-num {
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .jeff-stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* ══════════════════════════════════════
+     02 · POOLDAY.AI
+  ══════════════════════════════════════ */
+  #poolday {
+    background: radial-gradient(ellipse 60% 60% at 20% 50%, rgba(255,179,71,0.06) 0%, transparent 70%);
+  }
+
+  .poolday-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
+    margin-top: 40px;
+  }
+
+  .poolday-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,92,26,0.1);
+    border: 1px solid rgba(255,92,26,0.25);
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 24px;
+  }
+  .poolday-badge-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease infinite;
+  }
+
+  .poolday-role {
+    font-size: clamp(28px, 3.5vw, 44px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  .poolday-role span {
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .poolday-desc {
+    font-size: 16px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+
+  .poolday-right { display: flex; flex-direction: column; gap: 16px; }
+
+  .poolday-product-card {
+    padding: 28px;
+    background: linear-gradient(135deg, rgba(255,92,26,0.08) 0%, rgba(255,179,71,0.04) 100%);
+    border: 1px solid rgba(255,92,26,0.18);
+    border-radius: 16px;
+  }
+  .poolday-product-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .poolday-product-name {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  .poolday-product-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+
+  .poolday-capabilities {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .poolday-cap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .poolday-cap-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent2);
+    flex-shrink: 0;
+  }
+
+  .poolday-quote {
+    padding: 24px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    position: relative;
+  }
+  .poolday-quote-mark {
+    font-size: 32px;
+    line-height: 1;
+    color: var(--accent);
+    opacity: 0.4;
+    font-family: Georgia, serif;
+    margin-bottom: 8px;
+  }
+  .poolday-quote-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.65;
+    font-style: italic;
+  }
+  .poolday-quote-text em {
+    font-style: normal;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* ══════════════════════════════════════
+     03 · CONTEXTO
+  ══════════════════════════════════════ */
+  #contexto {
+    background: radial-gradient(ellipse 60% 50% at 80% 50%, rgba(255,179,71,0.05) 0%, transparent 70%);
+  }
+
+  .contexto-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 44px;
+  }
+
+  .contexto-card { padding: 28px; }
+  .contexto-card-icon { font-size: 22px; margin-bottom: 14px; display: block; }
+  .contexto-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .contexto-card-body { font-size: 15px; color: var(--text-muted); line-height: 1.65; }
+
+  .highlight-block {
+    grid-column: 1 / -1;
+    padding: 32px 36px;
+    background: linear-gradient(135deg, rgba(255,92,26,0.08) 0%, rgba(255,179,71,0.04) 100%);
+    border: 1px solid rgba(255,92,26,0.2);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .highlight-block::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: linear-gradient(to bottom, var(--accent), var(--accent2));
+  }
+  .highlight-block p {
+    font-size: clamp(17px, 2.5vw, 24px);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .highlight-block em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 700;
+  }
+
+  /* ══════════════════════════════════════
+     04 · OBJETIVO
+  ══════════════════════════════════════ */
+  #objetivo {
+    background: radial-gradient(ellipse 50% 60% at 20% 80%, rgba(91,245,168,0.04) 0%, transparent 70%);
+  }
+
+  .objetivo-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 48px;
+    align-items: start;
+    margin-top: 44px;
+  }
+
+  .objetivo-features { display: flex; flex-direction: column; gap: 14px; }
+
+  .objetivo-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px 24px;
+  }
+  .feature-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    margin-top: 6px;
+    box-shadow: 0 0 10px var(--accent);
+  }
+  .feature-text { font-size: 16px; color: var(--text-muted); line-height: 1.5; }
+  .feature-text strong { color: var(--text); font-weight: 600; }
+
+  .output-card {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .output-card-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .output-big-num {
+    font-size: 76px;
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .output-label { font-size: 15px; color: var(--text-muted); font-weight: 500; }
+  .output-divider { height: 1px; background: var(--border); }
+  .output-row { display: flex; justify-content: space-between; align-items: center; }
+  .output-row-label { font-size: 13px; color: var(--text-muted); }
+  .output-row-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--green);
+    background: rgba(91,245,168,0.08);
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+
+  /* ══════════════════════════════════════
+     05 · CASOS DE USO
+  ══════════════════════════════════════ */
+  #casos {
+    background: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(255,140,66,0.04) 0%, transparent 70%);
+  }
+
+  .casos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+    margin-top: 44px;
+  }
+
+  .caso-card {
+    padding: 30px;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: transform 0.3s ease;
+  }
+  .caso-card:hover { transform: translateY(-4px); }
+  .caso-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: radial-gradient(ellipse 80% 80% at 50% 0%, var(--glow), transparent);
+  }
+  .caso-card:hover::after { opacity: 1; }
+
+  .caso-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 18px;
+  }
+  .caso-icon-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .caso-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .caso-title { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+  .caso-desc { font-size: 14px; color: var(--text-muted); line-height: 1.65; margin-bottom: 22px; }
+  .caso-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 3px 9px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  /* ══════════════════════════════════════
+     06 · ESTRUCTURA
+  ══════════════════════════════════════ */
+  #estructura {
+    background: radial-gradient(ellipse 60% 60% at 10% 50%, rgba(255,92,26,0.06) 0%, transparent 70%);
+  }
+
+  .estructura-blocks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 44px;
+  }
+
+  .bloque-card { padding: 30px; position: relative; }
+  .bloque-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+  .bloque-accent { width: 28px; height: 3px; border-radius: 2px; margin-bottom: 18px; }
+  .bloque-title { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 18px; }
+  .bloque-items { display: flex; flex-direction: column; gap: 9px; }
+  .bloque-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-muted); }
+  .bloque-item::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--text-dim); flex-shrink: 0; }
+  .bloque-output {
+    margin-top: 18px;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .bloque-output-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .bloque-output-val { font-size: 14px; font-weight: 600; color: var(--text); }
+
+  /* ══════════════════════════════════════
+     07 · ROI / AHORRO
+  ══════════════════════════════════════ */
+  #roi {
+    background: radial-gradient(ellipse 60% 60% at 50% 100%, rgba(255,92,26,0.07) 0%, transparent 60%);
+  }
+
+  .roi-layout {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 48px;
+    align-items: center;
+    margin-top: 44px;
+  }
+
+  .roi-table { display: flex; flex-direction: column; gap: 12px; }
+
+  .roi-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: all 0.3s ease;
+  }
+  .roi-row:hover { border-color: rgba(255,92,26,0.2); background: var(--surface-hover); }
+
+  .roi-row-left { display: flex; align-items: center; gap: 14px; }
+  .roi-row-icon { font-size: 20px; }
+  .roi-row-label { font-size: 15px; font-weight: 500; color: var(--text); }
+  .roi-row-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+  .roi-row-cost {
+    text-align: right;
+  }
+  .roi-cost-val {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ff6b6b;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .roi-cost-period { font-size: 11px; color: var(--text-dim); }
+
+  .roi-total-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-radius: 14px;
+    background: rgba(255,107,107,0.08);
+    border: 1px solid rgba(255,107,107,0.2);
+    margin-top: 4px;
+  }
+  .roi-total-label { font-size: 14px; font-weight: 700; color: var(--text); }
+  .roi-total-val {
+    font-size: 22px;
+    font-weight: 900;
+    color: #ff6b6b;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: -0.02em;
+  }
+
+  .roi-right { display: flex; flex-direction: column; gap: 16px; }
+
+  .roi-vs-card {
+    padding: 32px;
+    background: linear-gradient(135deg, rgba(255,92,26,0.1) 0%, rgba(255,179,71,0.06) 100%);
+    border: 1px solid rgba(255,92,26,0.25);
+    border-radius: 16px;
+    text-align: center;
+  }
+  .roi-vs-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .roi-vs-num {
+    font-size: 64px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+  }
+  .roi-vs-sub { font-size: 15px; color: var(--text-muted); }
+
+  .roi-payback {
+    padding: 22px;
+    border-radius: 14px;
+    background: rgba(91,245,168,0.06);
+    border: 1px solid rgba(91,245,168,0.2);
+    text-align: center;
+  }
+  .roi-payback-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 8px;
+  }
+  .roi-payback-val { font-size: 20px; font-weight: 700; color: var(--text); }
+  .roi-payback-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+  .roi-group-note {
+    padding: 18px 22px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .roi-group-note strong { color: var(--accent); font-weight: 700; }
+
+  /* ══════════════════════════════════════
+     08 · TIEMPO
+  ══════════════════════════════════════ */
+  #tiempo {
+    background: radial-gradient(ellipse 50% 60% at 90% 30%, rgba(255,179,71,0.05) 0%, transparent 70%);
+  }
+
+  .tiempo-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 48px;
+    align-items: start;
+    margin-top: 44px;
+  }
+
+  .timeline { display: flex; flex-direction: column; }
+
+  .timeline-phase {
+    display: flex;
+    gap: 20px;
+    padding-bottom: 28px;
+    position: relative;
+  }
+  .timeline-phase:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 40px;
+    bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .timeline-dot {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    background: var(--bg2);
+    position: relative;
+    z-index: 1;
+  }
+  .timeline-content { flex: 1; }
+  .timeline-phase-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+  }
+  .timeline-phase-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+  .timeline-items { display: flex; flex-direction: column; gap: 6px; }
+  .timeline-item { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-muted); }
+  .timeline-item-h {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+  }
+
+  .total-card {
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: sticky;
+    top: 100px;
+  }
+  .total-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .total-num {
+    font-size: 84px;
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.35) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .total-unit { font-size: 18px; color: var(--text-muted); font-weight: 400; }
+  .total-breakdown { display: flex; flex-direction: column; gap: 9px; }
+  .total-row { display: flex; justify-content: space-between; font-size: 13px; }
+  .total-row-label { color: var(--text-muted); }
+  .total-row-val { font-family: 'JetBrains Mono', monospace; color: var(--text); }
+  .total-divider { height: 1px; background: var(--border); }
+
+  /* ══════════════════════════════════════
+     09 · BENCHMARK
+  ══════════════════════════════════════ */
+  #benchmark {
+    background: radial-gradient(ellipse 60% 50% at 50% 100%, rgba(255,92,26,0.06) 0%, transparent 70%);
+  }
+
+  .benchmark-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-top: 44px;
+    align-items: end;
+  }
+
+  .bench-bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .bench-bar-outer {
+    width: 100%;
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-bottom: none;
+  }
+  .bench-bar-inner {
+    background: linear-gradient(to top, rgba(255,92,26,0.55), rgba(255,179,71,0.25));
+    width: 100%;
+    border-radius: 6px 6px 0 0;
+  }
+  .bench-rate { font-size: 11px; color: var(--text-muted); text-align: center; font-family: 'JetBrains Mono', monospace; }
+  .bench-price { font-size: 15px; font-weight: 700; text-align: center; color: var(--text); }
+
+  /* ══════════════════════════════════════
+     10 · PROPUESTA ECONÓMICA
+  ══════════════════════════════════════ */
+  #propuesta {
+    background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(255,92,26,0.07) 0%, transparent 70%);
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.12fr 1fr;
+    gap: 18px;
+    margin-top: 40px;
+    align-items: start;
+  }
+
+  .pricing-card { padding: 32px; position: relative; overflow: hidden; }
+
+  .pricing-card.featured {
+    background: linear-gradient(135deg, rgba(255,92,26,0.1) 0%, rgba(255,179,71,0.06) 100%);
+    border-color: rgba(255,92,26,0.28);
+  }
+  .pricing-card.featured::before {
+    content: 'RECOMENDADO';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--accent);
+    background: rgba(255,92,26,0.12);
+    padding: 8px;
+    border-bottom: 1px solid rgba(255,92,26,0.18);
+  }
+  .pricing-card.featured .pricing-price-val {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .pricing-tier {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+  .pricing-name { font-size: 19px; font-weight: 700; margin-bottom: 20px; letter-spacing: -0.02em; }
+  .pricing-price { margin-bottom: 24px; }
+  .pricing-price-val {
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    color: var(--text);
+    line-height: 1;
+  }
+  .pricing-price-note { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+  .pricing-per-person {
+    font-size: 12px;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(255,92,26,0.1);
+    border: 1px solid rgba(255,92,26,0.2);
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-top: 8px;
+  }
+
+  .pricing-features { display: flex; flex-direction: column; gap: 9px; }
+  .pricing-feature { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-muted); }
+  .pricing-check {
+    width: 15px; height: 15px;
+    border-radius: 50%;
+    background: rgba(91,245,168,0.12);
+    border: 1px solid rgba(91,245,168,0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    flex-shrink: 0;
+    color: var(--green);
+  }
+
+  .pricing-support {
+    margin-top: 18px;
+    padding: 14px 16px;
+    background: rgba(255,92,26,0.06);
+    border: 1px solid rgba(255,92,26,0.15);
+    border-radius: 10px;
+  }
+  .pricing-support-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .pricing-support-item {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 4px;
+  }
+
+  .group-note {
+    margin-top: 28px;
+    padding: 20px 28px;
+    background: linear-gradient(135deg, rgba(255,92,26,0.06) 0%, rgba(255,179,71,0.03) 100%);
+    border: 1px solid rgba(255,92,26,0.15);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .group-note-icon { font-size: 28px; flex-shrink: 0; }
+  .group-note-text { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+  .group-note-text strong { color: var(--text); }
+
+  /* ══════════════════════════════════════
+     11 · DIFERENCIAL
+  ══════════════════════════════════════ */
+  #diferencial {
+    background: radial-gradient(ellipse 60% 60% at 80% 20%, rgba(255,179,71,0.05) 0%, transparent 70%);
+  }
+
+  .diferencial-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: center;
+    margin-top: 44px;
+  }
+  .diferencial-statement {
+    font-size: clamp(22px, 3vw, 34px);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+  }
+  .diferencial-statement em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .diferencial-outputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .output-pill {
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+  }
+  .output-pill:hover { color: var(--text); background: var(--surface-hover); }
+  .output-pill-icon { font-size: 17px; }
+
+  /* ══════════════════════════════════════
+     12 · AUTOR
+  ══════════════════════════════════════ */
+  #author {
+    background: radial-gradient(ellipse 60% 80% at 50% 100%, rgba(255,92,26,0.09) 0%, transparent 60%);
+    text-align: center;
+  }
+
+  .author-photo-ring {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    border: 1px solid var(--border-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 28px;
+    background: var(--surface);
+    font-size: 32px;
+    position: relative;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .author-photo-ring::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: linear-gradient(135deg, var(--accent), var(--accent2)) border-box;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: destination-out;
+    mask-composite: exclude;
+  }
+
+  .author-name {
+    font-size: clamp(34px, 5vw, 60px);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.55) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .author-roles {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 44px;
+  }
+  .author-role {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 5px 13px;
+    border-radius: 100px;
+  }
+  .author-closing {
+    max-width: 520px;
+    margin: 0 auto;
+    font-size: 18px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+  .author-closing strong { color: var(--text); font-weight: 600; }
+
+  /* ══════════════════════════════════════
+     ANIMATIONS
+  ══════════════════════════════════════ */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 0.9; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.85); }
+  }
+
+  /* ══════════════════════════════════════
+     RESPONSIVE
+  ══════════════════════════════════════ */
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    .nav-dots { display: none; }
+    section { padding: 80px 20px 44px; }
+    .jeff-layout, .poolday-layout, .objetivo-layout, .estructura-blocks,
+    .pricing-grid, .diferencial-layout, .tiempo-layout, .roi-layout,
+    .contexto-grid { grid-template-columns: 1fr; }
+    .casos-grid { grid-template-columns: 1fr; }
+    .benchmark-grid { grid-template-columns: repeat(5, 1fr); }
+    .hero-stats { gap: 20px; flex-wrap: wrap; }
+    .hero-divider { display: none; }
+    .total-card { position: static; }
+    .jeff-stat-row { grid-template-columns: 1fr 1fr; }
+    .pricing-card.featured::before { padding: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><span>JC</span> · UEES Propuesta</div>
+  <div class="nav-dots" id="navDots"></div>
+  <div class="nav-author">Jefferson Cisneros</div>
+</nav>
+
+<!-- ══ 00 · HERO ══ -->
+<section id="hero">
+  <div class="grid-bg"></div>
+  <div class="section-inner" style="text-align:center">
+    <div class="hero-eyebrow">UEES · Workshop Ejecutivo · 2026</div>
+    <h1 class="hero-title">
+      IA Aplicada para<br>
+      <span class="hero-title-accent">Producción Creativa</span>
+    </h1>
+    <p class="hero-sub">Un sistema práctico donde el equipo crea más contenido, más rápido y con menos fricción, construido por alguien que lleva más de una década haciéndolo.</p>
+  </div>
+  <div class="scroll-hint">
+    <span>scroll</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ══ 01 · QUIÉN ES JEFF ══ -->
+<section id="jeff">
+  <div class="section-inner">
+    <div class="section-label reveal">01 · Quién es Jefferson Cisneros</div>
+    <h2 class="section-title reveal reveal-delay-1">Full-stack marketer.<br>Desde los 13.</h2>
+
+    <div class="jeff-layout">
+      <div>
+        <div class="glass jeff-origin reveal reveal-delay-2">
+          <div class="jeff-origin-age">El origen — 13 años</div>
+          <p class="jeff-origin-text">Antes de saber que el marketing digital existía como carrera, ya lo estaba practicando. <strong>Creé las redes sociales y la página web del hotel de mis padres</strong> para ayudar al negocio familiar. Nadie me lo enseñó. Lo resolví solo. Eso no ha cambiado.</p>
+        </div>
+
+        <div class="jeff-facts" style="margin-top:16px">
+          <div class="glass jeff-fact reveal reveal-delay-3">
+            <div class="jeff-fact-icon">🧠</div>
+            <div class="jeff-fact-text"><strong>Comunidad de IA</strong> — Lidero una de las comunidades de noticias y memes de IA más activas del ecosistema hispanohablante, con miles de miembros al día.</div>
+          </div>
+          <div class="glass jeff-fact reveal reveal-delay-4">
+            <div class="jeff-fact-icon">🕶</div>
+            <div class="jeff-fact-text"><strong>Fundador de marca</strong> — Emprendí una marca de gafas de sol, construyendo identidad, producto y distribución desde cero.</div>
+          </div>
+          <div class="glass jeff-fact reveal reveal-delay-5">
+            <div class="jeff-fact-icon">🏆</div>
+            <div class="jeff-fact-text"><strong>Consultor creativo</strong> — Trabajo con empresas cuyos clientes incluyen <strong>Decathlon</strong> y marcas que han sido featured en <strong>Vogue, Business Insider</strong> y revistas internacionales de referencia.</div>
+          </div>
+          <div class="glass jeff-fact reveal reveal-delay-6">
+            <div class="jeff-fact-icon">🎓</div>
+            <div class="jeff-fact-text"><strong>MSc. Marketing Analytics & Data Science</strong>, University of Groningen (Países Bajos). Formación en 4 universidades europeas en 3 países distintos.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="jeff-right">
+        <div class="jeff-stat-row reveal reveal-delay-2">
+          <div class="glass jeff-stat-card">
+            <div class="jeff-stat-num">400</div>
+            <div class="jeff-stat-label">Creadores de contenido liderados globalmente</div>
+          </div>
+          <div class="glass jeff-stat-card">
+            <div class="jeff-stat-num">1M+€</div>
+            <div class="jeff-stat-label">Inversión asegurada para startup en Silicon Valley</div>
+          </div>
+        </div>
+
+        <div class="glass jeff-clients-card reveal reveal-delay-3">
+          <div class="jeff-clients-title">Algunos clientes con los que he trabajado</div>
+          <div class="jeff-client-logos">
+            <div class="jeff-client-logo">Assassin's Creed</div>
+            <div class="jeff-client-logo">Call of Duty</div>
+            <div class="jeff-client-logo">Monopoly Go!</div>
+            <div class="jeff-client-logo">Royal Match</div>
+            <div class="jeff-client-logo">Vodafone</div>
+            <div class="jeff-client-logo">Lay's</div>
+            <div class="jeff-client-logo">Plants vs Zombies</div>
+            <div class="jeff-client-logo">Zooba</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 02 · POOLDAY.AI ══ -->
+<section id="poolday">
+  <div class="section-inner">
+    <div class="section-label reveal">02 · Posición actual</div>
+
+    <div class="poolday-layout">
+      <div class="reveal reveal-delay-1">
+        <div class="poolday-badge">
+          <div class="poolday-badge-dot"></div>
+          Actualmente en Poolday.ai
+        </div>
+        <h2 class="poolday-role">Creative Solutions<br><span>Engineer</span></h2>
+        <p class="poolday-desc">Formo parte del equipo de investigación aplicada que está construyendo la siguiente generación de edición de video autónoma, no como usuario de la tecnología, sino como alguien que la desarrolla desde adentro.</p>
+      </div>
+
+      <div class="poolday-right reveal reveal-delay-2">
+        <div class="poolday-product-card">
+          <div class="poolday-product-label">El producto</div>
+          <div class="poolday-product-name">Creator-2</div>
+          <p class="poolday-product-desc">Una plataforma de infraestructura de video de nueva generación. Un agente de edición capaz de interpretar prompts en lenguaje natural para entender tus assets, llamar a modelos de IA de terceros y ejecutar ediciones complejas de principio a fin.</p>
+        </div>
+
+        <div class="poolday-capabilities reveal reveal-delay-3">
+          <div class="poolday-cap"><div class="poolday-cap-dot"></div>Entiende imagen, video, audio y texto</div>
+          <div class="poolday-cap"><div class="poolday-cap-dot"></div>Accede a cualquier modelo GenAI de terceros</div>
+          <div class="poolday-cap"><div class="poolday-cap-dot"></div>Ejecuta ediciones complejas end-to-end</div>
+          <div class="poolday-cap"><div class="poolday-cap-dot"></div>Ensambla composiciones completas solo</div>
+        </div>
+
+        <div class="poolday-quote reveal reveal-delay-4">
+          <div class="poolday-quote-mark">"</div>
+          <p class="poolday-quote-text">After extensive evaluation, Poolday.ai stands out as <em>the most intelligent and flexible video editing agent we've seen. Hands down the best in the market.</em>"</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 03 · CONTEXTO ══ -->
+<section id="contexto">
+  <div class="section-inner">
+    <div class="section-label reveal">03 · Contexto</div>
+    <h2 class="section-title reveal reveal-delay-1">Una oportunidad<br>sin explotar.</h2>
+    <div class="contexto-grid">
+      <div class="glass contexto-card reveal reveal-delay-2">
+        <span class="contexto-card-icon">🎬</span>
+        <div class="contexto-card-title">Contenido existente</div>
+        <p class="contexto-card-body">Videos institucionales, podcasts, entrevistas y materiales promocionales listos para ser escalados con IA.</p>
+      </div>
+      <div class="glass contexto-card reveal reveal-delay-3">
+        <span class="contexto-card-icon">⚡</span>
+        <div class="contexto-card-title">El cuello de botella</div>
+        <p class="contexto-card-body">La producción manual limita la frecuencia y la variedad de formatos que el equipo puede entregar hoy.</p>
+      </div>
+      <div class="highlight-block reveal reveal-delay-4">
+        <p>El objetivo no es aprender herramientas aisladas.<br>Es construir un sistema donde el equipo pueda <em>crear más, más rápido</em> y con menos fricción, desde el primer día.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 04 · OBJETIVO ══ -->
+<section id="objetivo">
+  <div class="section-inner">
+    <div class="section-label reveal">04 · Objetivo del Workshop</div>
+    <h2 class="section-title reveal reveal-delay-1">Salir con activos<br>reales.</h2>
+    <div class="objetivo-layout">
+      <div class="objetivo-features">
+        <div class="glass objetivo-feature reveal reveal-delay-2">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>5 videos finales</strong> producidos durante el workshop con material real de UEES.</div>
+        </div>
+        <div class="glass objetivo-feature reveal reveal-delay-3">
+          <div class="feature-dot" style="background:var(--accent2);box-shadow:0 0 10px var(--accent2)"></div>
+          <div class="feature-text">Adaptación automática a <strong>9:16 · 4:5 · 1:1</strong> generando 3 formatos por video.</div>
+        </div>
+        <div class="glass objetivo-feature reveal reveal-delay-4">
+          <div class="feature-dot" style="background:var(--green);box-shadow:0 0 10px var(--green)"></div>
+          <div class="feature-text"><strong>1 brochure funcional</strong> en HTML con exportación a PDF y pipeline reproducible.</div>
+        </div>
+        <div class="glass objetivo-feature reveal reveal-delay-5">
+          <div class="feature-dot" style="background:var(--gold);box-shadow:0 0 10px var(--gold)"></div>
+          <div class="feature-text">Un sistema que el equipo puede <strong>operar de forma autónoma</strong> después del workshop.</div>
+        </div>
+      </div>
+
+      <div class="glass output-card reveal reveal-delay-2">
+        <div class="output-card-title">Total de outputs</div>
+        <div>
+          <div class="output-big-num">15</div>
+          <div class="output-label">Piezas listas para publicación</div>
+        </div>
+        <div class="output-divider"></div>
+        <div class="output-row"><span class="output-row-label">Videos producidos</span><span class="output-row-val">5</span></div>
+        <div class="output-row"><span class="output-row-label">Formato 9:16</span><span class="output-row-val">5</span></div>
+        <div class="output-row"><span class="output-row-label">Formato 4:5</span><span class="output-row-val">5</span></div>
+        <div class="output-row"><span class="output-row-label">Formato 1:1</span><span class="output-row-val">5</span></div>
+        <div class="output-divider"></div>
+        <div class="output-row"><span class="output-row-label">Brochure HTML→PDF</span><span class="output-row-val">✓</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 05 · CASOS DE USO ══ -->
+<section id="casos">
+  <div class="section-inner">
+    <div class="section-label reveal">05 · Casos de Uso</div>
+    <h2 class="section-title reveal reveal-delay-1">Cuatro sistemas.<br>Un flujo.</h2>
+    <div class="casos-grid">
+      <div class="glass caso-card reveal reveal-delay-2">
+        <div class="caso-num">01 / 04</div>
+        <div class="caso-icon-row">
+          <div class="caso-icon" style="background:rgba(255,92,26,0.12)">📐</div>
+          <div class="caso-title">Escalado Multi-Formato</div>
+        </div>
+        <p class="caso-desc">Convierte cualquier asset en todos los formatos para ads, orgánico y landing pages automáticamente.</p>
+        <div class="caso-tags">
+          <span class="tag">1:1</span><span class="tag">4:5</span><span class="tag">9:16</span><span class="tag">16:9</span><span class="tag">Ads</span>
+        </div>
+      </div>
+      <div class="glass caso-card reveal reveal-delay-3">
+        <div class="caso-num">02 / 04</div>
+        <div class="caso-icon-row">
+          <div class="caso-icon" style="background:rgba(255,179,71,0.12)">🎞</div>
+          <div class="caso-title">Imagen → Video</div>
+        </div>
+        <p class="caso-desc">Convierte imágenes base en videos promocionales, reels y ads. Iteraciones y múltiples versiones creativas.</p>
+        <div class="caso-tags">
+          <span class="tag">Reels</span><span class="tag">Promo</span><span class="tag">Ads</span><span class="tag">Variantes</span>
+        </div>
+      </div>
+      <div class="glass caso-card reveal reveal-delay-4">
+        <div class="caso-num">03 / 04</div>
+        <div class="caso-icon-row">
+          <div class="caso-icon" style="background:rgba(255,140,66,0.12)">♻️</div>
+          <div class="caso-title">Repurpose Engine</div>
+        </div>
+        <p class="caso-desc">Transforma material existente: podcasts en Shorts, eventos en Ads, entrevistas en Reels con CTA integrado.</p>
+        <div class="caso-tags">
+          <span class="tag">Podcast → Shorts</span><span class="tag">Evento → Ads</span><span class="tag">CTA</span>
+        </div>
+      </div>
+      <div class="glass caso-card reveal reveal-delay-5">
+        <div class="caso-num">04 / 04</div>
+        <div class="caso-icon-row">
+          <div class="caso-icon" style="background:rgba(91,245,168,0.1)">📄</div>
+          <div class="caso-title">Brochure Generation</div>
+        </div>
+        <p class="caso-desc">Pipeline completo: Claude Code genera HTML → exportación PDF. Brochures de carreras universitarias funcionales y editables.</p>
+        <div class="caso-tags">
+          <span class="tag">Claude Code</span><span class="tag">HTML</span><span class="tag">PDF</span><span class="tag">Editable</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 06 · ESTRUCTURA ══ -->
+<section id="estructura">
+  <div class="section-inner">
+    <div class="section-label reveal">06 · Estructura del Workshop</div>
+    <h2 class="section-title reveal reveal-delay-1">Tres bloques.<br>Resultados concretos.</h2>
+    <div class="estructura-blocks">
+      <div class="glass bloque-card reveal reveal-delay-2">
+        <div class="bloque-num">BLOQUE 01</div>
+        <div class="bloque-accent" style="background:linear-gradient(90deg,var(--accent),var(--accent2))"></div>
+        <div class="bloque-title">Producción Creativa Escalable</div>
+        <div class="bloque-items">
+          <div class="bloque-item">Creación de 5 videos en vivo</div>
+          <div class="bloque-item">Exportación multi-formato</div>
+          <div class="bloque-item">Material real de UEES</div>
+          <div class="bloque-item">Pipeline documentado</div>
+        </div>
+        <div class="bloque-output">
+          <div class="bloque-output-label">Output</div>
+          <div class="bloque-output-val">15 piezas</div>
+        </div>
+      </div>
+      <div class="glass bloque-card reveal reveal-delay-3">
+        <div class="bloque-num">BLOQUE 02</div>
+        <div class="bloque-accent" style="background:linear-gradient(90deg,var(--accent2),var(--green))"></div>
+        <div class="bloque-title">Repurpose Content Engine</div>
+        <div class="bloque-items">
+          <div class="bloque-item">Input: Podcast, Evento, Entrevistas</div>
+          <div class="bloque-item">Transformación automática</div>
+          <div class="bloque-item">Shorts, Ads, Contenido educativo</div>
+          <div class="bloque-item">CTA integrado</div>
+        </div>
+        <div class="bloque-output">
+          <div class="bloque-output-label">Output</div>
+          <div class="bloque-output-val">Contenido listo</div>
+        </div>
+      </div>
+      <div class="glass bloque-card reveal reveal-delay-4">
+        <div class="bloque-num">BLOQUE 03</div>
+        <div class="bloque-accent" style="background:linear-gradient(90deg,var(--green),var(--gold))"></div>
+        <div class="bloque-title">Brochure Creation</div>
+        <div class="bloque-items">
+          <div class="bloque-item">Claude Code + HTML</div>
+          <div class="bloque-item">Exportación a PDF</div>
+          <div class="bloque-item">Caso real: carrera universitaria</div>
+          <div class="bloque-item">Pipeline reproducible</div>
+        </div>
+        <div class="bloque-output">
+          <div class="bloque-output-label">Output</div>
+          <div class="bloque-output-val">Brochure funcional</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 07 · ROI ══ -->
+<section id="roi">
+  <div class="section-inner">
+    <div class="section-label reveal">07 · El retorno de la inversión</div>
+    <h2 class="section-title reveal reveal-delay-1">¿Cuánto se ahorra<br>UEES?</h2>
+    <p class="section-body reveal reveal-delay-2" style="margin-bottom:0">El costo del taller se recupera en el primer mes. Lo que aprenden vale por años.</p>
+
+    <div class="roi-layout">
+      <div class="reveal reveal-delay-2">
+        <div class="roi-table">
+          <div class="roi-row">
+            <div class="roi-row-left">
+              <div class="roi-row-icon">🎬</div>
+              <div>
+                <div class="roi-row-label">Editor de video</div>
+                <div class="roi-row-sub">Freelance o nómina</div>
+              </div>
+            </div>
+            <div class="roi-row-cost">
+              <div class="roi-cost-val">$800–1,200</div>
+              <div class="roi-cost-period">por mes</div>
+            </div>
+          </div>
+          <div class="roi-row">
+            <div class="roi-row-left">
+              <div class="roi-row-icon">📷</div>
+              <div>
+                <div class="roi-row-label">Videógrafo</div>
+                <div class="roi-row-sub">Producción y rodaje</div>
+              </div>
+            </div>
+            <div class="roi-row-cost">
+              <div class="roi-cost-val">$1,000–1,500</div>
+              <div class="roi-cost-period">por mes</div>
+            </div>
+          </div>
+          <div class="roi-row">
+            <div class="roi-row-left">
+              <div class="roi-row-icon">🎨</div>
+              <div>
+                <div class="roi-row-label">Diseñador gráfico</div>
+                <div class="roi-row-sub">Piezas y adaptaciones</div>
+              </div>
+            </div>
+            <div class="roi-row-cost">
+              <div class="roi-cost-val">$700–1,000</div>
+              <div class="roi-cost-period">por mes</div>
+            </div>
+          </div>
+          <div class="roi-row">
+            <div class="roi-row-left">
+              <div class="roi-row-icon">👤</div>
+              <div>
+                <div class="roi-row-label">Empleado marketing full-time</div>
+                <div class="roi-row-sub">Gestión y producción</div>
+              </div>
+            </div>
+            <div class="roi-row-cost">
+              <div class="roi-cost-val">$800–1,500</div>
+              <div class="roi-cost-period">por mes</div>
+            </div>
+          </div>
+          <div class="roi-total-row">
+            <div class="roi-total-label">Costo total mensual sin IA</div>
+            <div class="roi-total-val">$3,300–5,200/mes</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="roi-right reveal reveal-delay-3">
+        <div class="roi-vs-card">
+          <div class="roi-vs-label">El taller cuesta</div>
+          <div class="roi-vs-num">$2,100</div>
+          <div class="roi-vs-sub">pago único · todo incluido</div>
+        </div>
+        <div class="roi-payback">
+          <div class="roi-payback-label">Punto de equilibrio</div>
+          <div class="roi-payback-val">Menos de 1 mes</div>
+          <div class="roi-payback-sub">El ahorro anual supera $39,600 USD</div>
+        </div>
+        <div class="roi-group-note">
+          <strong>Para 10 personas</strong> — el taller equivale a <strong>$210 por persona</strong>. Menos que un día de trabajo de un freelancer, para una habilidad que dura toda la carrera.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 08 · TIEMPO ══ -->
+<section id="tiempo">
+  <div class="section-inner">
+    <div class="section-label reveal">08 · Tiempo Real de Ejecución</div>
+    <h2 class="section-title reveal reveal-delay-1">Cada hora<br>tiene un propósito.</h2>
+    <div class="tiempo-layout">
+      <div class="timeline">
+        <div class="timeline-phase reveal reveal-delay-2">
+          <div class="timeline-dot">🔍</div>
+          <div class="timeline-content">
+            <div class="timeline-phase-label">Fase 01</div>
+            <div class="timeline-phase-title">Investigación</div>
+            <div class="timeline-items">
+              <div class="timeline-item"><span>Research UEES</span><span class="timeline-item-h">2h</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="timeline-phase reveal reveal-delay-3">
+          <div class="timeline-dot">🎨</div>
+          <div class="timeline-content">
+            <div class="timeline-phase-label">Fase 02</div>
+            <div class="timeline-phase-title">Diseño — 11h</div>
+            <div class="timeline-items">
+              <div class="timeline-item"><span>Diseño del workshop</span><span class="timeline-item-h">2h</span></div>
+              <div class="timeline-item"><span>Ejercicios</span><span class="timeline-item-h">2h</span></div>
+              <div class="timeline-item"><span>Prompts</span><span class="timeline-item-h">2h</span></div>
+              <div class="timeline-item"><span>Assets</span><span class="timeline-item-h">3h</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="timeline-phase reveal reveal-delay-4">
+          <div class="timeline-dot">📦</div>
+          <div class="timeline-content">
+            <div class="timeline-phase-label">Fase 03</div>
+            <div class="timeline-phase-title">Material — 8h</div>
+            <div class="timeline-items">
+              <div class="timeline-item"><span>Slides</span><span class="timeline-item-h">4h</span></div>
+              <div class="timeline-item"><span>Brochure demo</span><span class="timeline-item-h">2h</span></div>
+              <div class="timeline-item"><span>Ejemplos</span><span class="timeline-item-h">2h</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="timeline-phase reveal reveal-delay-5" style="padding-bottom:0">
+          <div class="timeline-dot">🚀</div>
+          <div class="timeline-content">
+            <div class="timeline-phase-label">Fase 04</div>
+            <div class="timeline-phase-title">Ejecución — 6h</div>
+            <div class="timeline-items">
+              <div class="timeline-item"><span>Workshop en vivo</span><span class="timeline-item-h">3h</span></div>
+              <div class="timeline-item"><span>Networking</span><span class="timeline-item-h">2h</span></div>
+              <div class="timeline-item"><span>Q&A</span><span class="timeline-item-h">1h</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass total-card reveal reveal-delay-2">
+        <div class="total-label">Dedicación total</div>
+        <div>
+          <div class="total-num">25</div>
+          <div class="total-unit">horas de trabajo</div>
+        </div>
+        <div class="total-divider"></div>
+        <div class="total-breakdown">
+          <div class="total-row"><span class="total-row-label">Investigación</span><span class="total-row-val">2h</span></div>
+          <div class="total-row"><span class="total-row-label">Diseño</span><span class="total-row-val">11h</span></div>
+          <div class="total-row"><span class="total-row-label">Material</span><span class="total-row-val">8h</span></div>
+          <div class="total-row"><span class="total-row-label">Ejecución</span><span class="total-row-val">6h</span></div>
+        </div>
+        <div class="total-divider"></div>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.65">
+          El workshop es 3 horas.<br>El valor está en las 22 horas previas.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 09 · BENCHMARK ══ -->
+<section id="benchmark">
+  <div class="section-inner">
+    <div class="section-label reveal">09 · Benchmark Profesional</div>
+    <h2 class="section-title reveal reveal-delay-1">El mercado habla<br>por sí solo.</h2>
+    <p class="section-body reveal reveal-delay-2" style="margin-bottom:0">Tarifa horaria de especialistas creativos en IA a nivel global. 25 horas de trabajo especializado.</p>
+    <div class="benchmark-grid reveal reveal-delay-3">
+      <div class="bench-bar-wrap">
+        <div class="bench-bar-outer" style="height:150px"><div class="bench-bar-inner" style="height:100%"></div></div>
+        <div class="bench-price">$2,000</div>
+        <div class="bench-rate">$80/h</div>
+      </div>
+      <div class="bench-bar-wrap">
+        <div class="bench-bar-outer" style="height:185px"><div class="bench-bar-inner" style="height:100%"></div></div>
+        <div class="bench-price">$2,500</div>
+        <div class="bench-rate">$100/h</div>
+      </div>
+      <div class="bench-bar-wrap">
+        <div class="bench-bar-outer" style="height:220px"><div class="bench-bar-inner" style="height:100%;background:linear-gradient(to top,rgba(255,92,26,0.9),rgba(255,179,71,0.6))"></div></div>
+        <div class="bench-price" style="color:var(--accent)">$3,000</div>
+        <div class="bench-rate">$120/h</div>
+      </div>
+      <div class="bench-bar-wrap">
+        <div class="bench-bar-outer" style="height:275px"><div class="bench-bar-inner" style="height:100%"></div></div>
+        <div class="bench-price">$3,750</div>
+        <div class="bench-rate">$150/h</div>
+      </div>
+      <div class="bench-bar-wrap">
+        <div class="bench-bar-outer" style="height:330px"><div class="bench-bar-inner" style="height:100%"></div></div>
+        <div class="bench-price">$4,500</div>
+        <div class="bench-rate">$180/h</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 10 · PROPUESTA ECONÓMICA ══ -->
+<section id="propuesta">
+  <div class="section-inner">
+    <div class="section-label reveal">10 · Propuesta Económica</div>
+    <h2 class="section-title reveal reveal-delay-1">Tres escenarios.<br>Una decisión.</h2>
+
+    <div class="pricing-grid">
+      <div class="glass pricing-card reveal reveal-delay-2">
+        <div class="pricing-tier">Entrada</div>
+        <div class="pricing-name">Versión Directorio</div>
+        <div class="pricing-price">
+          <div class="pricing-price-val">$2,100</div>
+          <div class="pricing-price-note">+ IVA · desde $210 por persona</div>
+        </div>
+        <div class="pricing-features">
+          <div class="pricing-feature"><div class="pricing-check">✓</div><span>Workshop ejecutivo 3h</span></div>
+          <div class="pricing-feature"><div class="pricing-check">✓</div><span>Preparación + Material completo</span></div>
+          <div class="pricing-feature"><div class="pricing-check">✓</div><span>Ejercicios prácticos</span></div>
+          <div class="pricing-feature"><div class="pricing-check">✓</div><span>15 piezas listas</span></div>
+          <div class="pricing-feature"><div class="pricing-check">✓</div><span>Brochure demo</span></div>
+          <div class="pricing-feature"><div class="pricing-check">✓</div><span>Q&A incluido</span></div>
+          <div class="pricing-feature"><div class="pricing-check">✓</div><span>Hasta 10 personas</span></div>
+        </div>
+        <div class="pricing-support">
+          <div class="pricing-support-label">Post-evento incluido</div>
+          <div class="pricing-support-item">✦ 2h asesoría (2 sesiones × 1h)</div>
+          <div class="pricing-support-item">✦ WhatsApp 2 semanas</div>
+        </div>
+      </div>
+
+      <div class="glass pricing-card featured reveal reveal-delay-3">
+        <div class="pricing-tier" style="padding-top:16px">Recomendado</div>
+        <div class="pricing-name">Workshop Ejecutivo</div>
+        <div class="pricing-price">
+          <div class="pricing-price-val">$2,500</div>
+          <div class="pricing-price-note">+ IVA · desde $250 por persona</div>
+        </div>
+        <div class="pricing-features">
+          <div class="pricing-feature"><div class="pricing-check">✓</div><span>Todo lo del plan Directorio</span></div>
+          <div class="pricing-feature"><div class="pricing-check">✓</div><span>Sesión grabada para re-watch cuando sea necesario</span></div>
+          <div class="pricing-feature"><div class="pricing-check">✓</div><span>Acceso a Poolday.ai con 50,000 tokens para experimentar</span></div>
+        </div>
+        <div class="pricing-support">
+          <div class="pricing-support-label">Post-evento incluido</div>
+          <div class="pricing-support-item">✦ 4h asesoría (4 sesiones × 1h)</div>
+          <div class="pricing-support-item">✦ WhatsApp 4 semanas durante implementación</div>
+          <div class="pricing-support-item">✦ Soporte al testear modelos</div>
+        </div>
+      </div>
+
+      <div class="glass pricing-card reveal reveal-delay-4">
+        <div class="pricing-tier">Premium</div>
+        <div class="pricing-name">Expansión Institucional</div>
+        <div class="pricing-price">
+          <div class="pricing-price-val">$3,000</div>
+          <div class="pricing-price-note">+ IVA · desde $300 por persona</div>
+        </div>
+        <div class="pricing-features">
+          <div class="pricing-feature"><div class="pricing-check">✓</div><span>Todo lo del plan Ejecutivo</span></div>
+          <div class="pricing-feature"><div class="pricing-check">✓</div><span>1 sesión presencial de 2h tras la integración para feedback real</span></div>
+        </div>
+        <div class="pricing-support">
+          <div class="pricing-support-label">Post-evento incluido</div>
+          <div class="pricing-support-item">✦ 6h asesoría: 4 sesiones × 1h + 1 sesión presencial × 2h</div>
+          <div class="pricing-support-item">✦ WhatsApp 4 semanas durante implementación</div>
+          <div class="pricing-support-item">✦ Soporte al testear modelos</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="group-note reveal reveal-delay-5">
+      <div class="group-note-icon">👥</div>
+      <div class="group-note-text">
+        El taller está diseñado para <strong>1 a 10 participantes</strong>. Con 10 personas el costo por cabeza baja a <strong>desde $210</strong> — menos que una sesión de consultoría individual, para una habilidad que transforma la producción de todo el equipo.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 11 · DIFERENCIAL ══ -->
+<section id="diferencial">
+  <div class="section-inner">
+    <div class="section-label reveal">11 · El Diferencial</div>
+    <h2 class="section-title reveal reveal-delay-1">No enseño IA.<br>Construyo capacidades.</h2>
+
+    <div class="diferencial-layout">
+      <div class="reveal reveal-delay-2">
+        <p class="diferencial-statement">
+          No soy un instructor que aprendió IA el año pasado. Llevo <em>más de una década</em> en marketing, he trabajado con <em>marcas globales</em>, lideré comunidades de 400 creadores y hoy construyo la tecnología de edición más avanzada del mercado.
+        </p>
+        <p style="font-size:16px;color:var(--text-muted);line-height:1.7;margin-top:24px">
+          UEES sale del workshop con contenido listo, un pipeline operativo y un sistema que pueden escalar solos, desde el mismo día.
+        </p>
+      </div>
+
+      <div class="diferencial-outputs reveal reveal-delay-3">
+        <div class="glass output-pill"><span class="output-pill-icon">🎬</span>Contenido listo</div>
+        <div class="glass output-pill"><span class="output-pill-icon">⚙️</span>Pipeline operativo</div>
+        <div class="glass output-pill"><span class="output-pill-icon">♻️</span>Material reutilizable</div>
+        <div class="glass output-pill"><span class="output-pill-icon">📊</span>Casos reales</div>
+        <div class="glass output-pill"><span class="output-pill-icon">🤖</span>Automatización creativa</div>
+        <div class="glass output-pill"><span class="output-pill-icon">📈</span>Sistema escalable</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 12 · AUTOR ══ -->
+<section id="author">
+  <div class="section-inner">
+    <div class="author-photo-ring">JC</div>
+    <h2 class="author-name reveal">Jefferson Cisneros</h2>
+    <div class="author-roles reveal reveal-delay-1">
+      <span class="author-role">Creative Technologist</span>
+      <span class="author-role">AI Strategist</span>
+      <span class="author-role">Creative Solutions Engineer · Poolday.ai</span>
+    </div>
+    <p class="author-closing reveal reveal-delay-2">
+      Especializado en construir <strong>sistemas de producción creativa con IA</strong> para organizaciones que quieren escalar sin perder identidad, desde los 13 años, antes de saber que eso tenía nombre.
+    </p>
+    <p class="reveal reveal-delay-3" style="margin-top:40px;font-size:14px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;letter-spacing:0.04em;">
+      p.s.: en una segunda sesión podría enseñarles cómo hice estas diapositivas ;)
+    </p>
+  </div>
+</section>
+
+<script>
+  const sections = document.querySelectorAll('section');
+  const navDotsEl = document.getElementById('navDots');
+
+  sections.forEach((sec, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    dot.addEventListener('click', () => sec.scrollIntoView({ behavior: 'smooth' }));
+    navDotsEl.appendChild(dot);
+  });
+
+  const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const idx = Array.from(sections).indexOf(entry.target);
+        document.querySelectorAll('.nav-dot').forEach((d, i) => {
+          d.classList.toggle('active', i === idx);
+        });
+      }
+    });
+  }, { threshold: 0.5 });
+
+  sections.forEach(sec => sectionObserver.observe(sec));
+
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+</script>
+</body>
+</html>
